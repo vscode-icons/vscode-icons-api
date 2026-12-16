@@ -238,3 +238,15 @@ jobs:
       - name: Push commit and tag
         run: |
           git push --follow-tags origin HEAD:${{ github.ref_name }}
+
+  notify-web:
+    needs: commit
+    runs-on: ubuntu-latest
+    steps:
+      - name: Notify vscode-icons-web of new release
+        uses: peter-evans/repository-dispatch@v4
+        with:
+          # PAT with repo scope, since GITHUB_TOKEN can't dispatch to another repository
+          token: ${{ secrets.WEB_SYNC_PAT }}
+          repository: scode-icons/vscode-icons-web
+          event-type: icons-api-updated

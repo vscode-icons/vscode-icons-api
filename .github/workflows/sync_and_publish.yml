@@ -248,5 +248,5 @@ jobs:
         with:
           # PAT with repo scope, since GITHUB_TOKEN can't dispatch to another repository
           token: ${{ secrets.WEB_SYNC_PAT }}
-          repository: scode-icons/vscode-icons-web
+          repository: vscode-icons/vscode-icons-web
           event-type: icons-api-updated

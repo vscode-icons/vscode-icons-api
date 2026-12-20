@@ -1,11 +1,11 @@
-name: Release
+name: Publish
 
 on:
   push:
     tags: ['v*']
 
 jobs:
-  release:
+  publish:
     runs-on: ubuntu-latest
     permissions:
       contents: read

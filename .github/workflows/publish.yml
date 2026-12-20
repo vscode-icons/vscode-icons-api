@@ -19,7 +19,7 @@ jobs:
       - name: Get latest vscode-icons tag
         id: latest
         env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_TOKEN: ${{ github.token }}
         run: |
           tag=$(gh release view --repo vscode-icons/vscode-icons \
             --json tagName --jq .tagName)

@@ -61,3 +61,15 @@ jobs:
           GH_TOKEN: ${{ secrets.RELEASE_WORKFLOW_PAT }}
           VERSION: ${{ needs.publish.outputs.version }}
         run: gh workflow run release.yml --ref "v$VERSION"
+
+  notify-web:
+    needs: publish
+    runs-on: ubuntu-latest
+    steps:
+      - name: Notify vscode-icons-web of new release
+        uses: peter-evans/repository-dispatch@v4
+        with:
+          # PAT with repo scope, since GITHUB_TOKEN can't dispatch to another repository
+          token: ${{ secrets.WEB_SYNC_PAT }}
+          repository: vscode-icons/vscode-icons-web
+          event-type: icons-api-updated

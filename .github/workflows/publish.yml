@@ -12,7 +12,7 @@ jobs:
       id-token: write
     steps:
       - name: Checkout vscode-icons-api
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 1
 
@@ -26,7 +26,7 @@ jobs:
           echo "tag=$tag" >> "$GITHUB_OUTPUT"
 
       - name: Checkout vscode-icons
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: vscode-icons/vscode-icons
           ref: ${{ steps.latest.outputs.tag }}
@@ -40,7 +40,7 @@ jobs:
         run: rm -rf vendor
 
       - name: Setup Node.js
-        uses: actions/setup-node@v7
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           # Node 26's bundled npm supports staged publishing with OIDC.
           node-version: 26
@@ -61,7 +61,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Notify vscode-icons-web of new release
-        uses: peter-evans/repository-dispatch@v4
+        uses: peter-evans/repository-dispatch@28959ce8df70de7be546dd1250a005dd32156697 # v4.0.1
         with:
           # PAT with repo scope, since GITHUB_TOKEN can't dispatch to another repository
           token: ${{ secrets.WEB_SYNC_PAT }}

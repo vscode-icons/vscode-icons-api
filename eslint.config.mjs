@@ -2,6 +2,7 @@ import { join } from 'node:path';
 
 import js from '@eslint/js';
 import { defineConfig, includeIgnoreFile } from 'eslint/config';
+import githubActions from 'eslint-plugin-github-actions-2';
 import { importX } from 'eslint-plugin-import-x';
 import tseslint from 'typescript-eslint';
 
@@ -179,6 +180,28 @@ export default defineConfig(
       '@typescript-eslint/no-unused-expressions': 'off',
       '@typescript-eslint/no-floating-promises': 'error',
       '@typescript-eslint/no-misused-promises': 'error',
+    },
+  },
+  {
+    files: ['.github/workflows/*.{yml,yaml}'],
+    extends: [
+      githubActions.configs.recommended,
+      githubActions.configs.security,
+      githubActions.configs.stylistic,
+    ],
+    rules: {
+      'github-actions/input-id-case': [
+        'error',
+        {
+          snake_case: true,
+        },
+      ],
+      'github-actions/job-id-casing': [
+        'error',
+        {
+          snake_case: true,
+        },
+      ],
     },
   },
 );

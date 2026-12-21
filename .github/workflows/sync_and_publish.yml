@@ -1,4 +1,4 @@
-name: Sync Icons from vscode-icons and Publish
+name: Sync Icons from VS Code Icons and Publish
 
 on:
   repository_dispatch:
@@ -12,13 +12,14 @@ concurrency:
 jobs:
   sync:
     if: github.ref == 'refs/heads/main'
-    name: Sync icons and icon theme manifest
-    runs-on: ubuntu-latest
     permissions:
       contents: read
+    timeout-minutes: 15
     outputs:
       version: ${{ steps.version.outputs.version }}
       changed: ${{ steps.diff.outputs.changed }}
+    runs-on: ubuntu-latest
+    name: Sync icons and icon theme manifest
     steps:
       - name: Checkout vscode-icons-api
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -119,12 +120,13 @@ jobs:
   publish:
     needs: [sync, test]
     if: needs.sync.outputs.changed == 'true'
-    runs-on: ubuntu-latest
-    outputs:
-      version: ${{ steps.version.outputs.version }}
     permissions:
       contents: read
       id-token: write
+    timeout-minutes: 15
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+    runs-on: ubuntu-latest
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -199,11 +201,12 @@ jobs:
   commit:
     needs: [sync, publish]
     if: needs.sync.outputs.changed == 'true'
-    runs-on: ubuntu-latest
-    outputs:
-      version: ${{ needs.publish.outputs.version }}
     permissions:
       contents: write
+    timeout-minutes: 15
+    outputs:
+      version: ${{ needs.publish.outputs.version }}
+    runs-on: ubuntu-latest
     steps:
       - name: Checkout vscode-icons-api
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -250,8 +253,10 @@ jobs:
     with:
       tag: v${{ needs.commit.outputs.version }}
 
-  notify-web:
+  notify_web:
     needs: commit
+    permissions: {}
+    timeout-minutes: 15
     runs-on: ubuntu-latest
     steps:
       - name: Notify vscode-icons-web of new release

@@ -23,6 +23,9 @@ concurrency:
 
 jobs:
   lint:
+    permissions:
+      contents: read
+    timeout-minutes: 15
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -92,11 +95,11 @@ jobs:
           xargs -0 -r npx remark --quiet --frail -- \
             < "$RUNNER_TEMP/markdown-files"
 
-      - name: actionlint
-        run: npm run lint:workflows
-
   test:
     needs: lint
+    permissions:
+      contents: read
+    timeout-minutes: 15
     name: Node.js ${{ matrix.node }} | ${{ matrix.os }} | ${{ matrix.arch }}
     strategy:
       max-parallel: 3

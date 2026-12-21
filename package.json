@@ -59,10 +59,11 @@
     "format": "prettier --log-level error --write .",
     "lint": "eslint --fix",
     "lint:md": "remark . --quiet --output",
+    "lint:workflows": "github-actionlint .github/workflows/*.yml",
     "prepare": "husky",
+    "prepublishOnly": "npm run build",
     "reinstall": "rimraf ./package-lock.json ./node_modules && npm i",
-    "test": "c8 --reporter=none node --test --experimental-default-config-file --test-timeout=15000 && c8 report",
-    "prepublishOnly": "npm run build"
+    "test": "c8 --reporter=none node --test --experimental-default-config-file --test-timeout=15000 && c8 report"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.0",
@@ -74,6 +75,7 @@
     "eslint-import-resolver-typescript": "^4.0.0",
     "eslint-plugin-import-x": "^4.0.0",
     "esmock": "^3.0.0",
+    "github-actionlint": "^1.0.0",
     "husky": "^9.0.0",
     "lint-staged": "^16.0.0",
     "prettier": "^3.0.0",

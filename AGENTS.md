@@ -42,6 +42,8 @@ test/
   generated file directly.
 - Keep TypeScript types and interfaces in `types.ts` when adding or changing
   declarations.
+- Keep `package.json` scripts alphabetically ordered by their main script, with
+  matching `pre` and `post` lifecycle scripts immediately before and after it.
 
 ## Code Style
 

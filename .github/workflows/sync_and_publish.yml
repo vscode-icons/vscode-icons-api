@@ -200,6 +200,8 @@ jobs:
     needs: [sync, publish]
     if: needs.sync.outputs.changed == 'true'
     runs-on: ubuntu-latest
+    outputs:
+      version: ${{ needs.publish.outputs.version }}
     permissions:
       contents: write
     steps:
@@ -239,6 +241,14 @@ jobs:
       - name: Push commit and tag
         run: |
           git push --follow-tags origin HEAD:${{ github.ref_name }}
+
+  release:
+    needs: commit
+    permissions:
+      contents: write
+    uses: ./.github/workflows/release.yml
+    with:
+      tag: v${{ needs.commit.outputs.version }}
 
   notify-web:
     needs: commit

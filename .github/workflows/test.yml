@@ -41,14 +41,12 @@ jobs:
           node-version-file: .nvmrc
           cache: npm
       - run: npm ci
-      - name: Find changed files
+      - name: Find Changed Files
         id: changed
         env:
           BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
           HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
-        run: |
-          source .github/scripts/test.sh
-          find_changed_files
+        run: source .github/scripts/test.sh && find_changed_files
       - name: Prettier
         run: |
           xargs -0 -r npx prettier \
@@ -61,8 +59,38 @@ jobs:
           xargs -0 -r npx remark --quiet --frail -- \
             < "$RUNNER_TEMP/markdown-files"
 
-  test:
+  resolve:
     needs: lint
+    name: Resolve Node.js Versions
+    permissions:
+      contents: read
+    timeout-minutes: 15
+    outputs:
+      node_26: ${{ steps.node_26.outputs.node-version }}
+      node_24: ${{ steps.node_24.outputs.node-version }}
+      node_minimum: ${{ steps.node_minimum.outputs.node-version }}
+      node_latest: ${{ steps.node_latest.outputs.node-version }}
+    runs-on: ubuntu-latest
+    steps:
+      - id: node_26
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 26.x
+      - id: node_24
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24.x
+      - id: node_minimum
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: ${{ needs.lint.outputs.node-version }}
+      - id: node_latest
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: node
+
+  test:
+    needs: [lint, resolve]
     permissions:
       contents: read
     timeout-minutes: 15
@@ -76,25 +104,25 @@ jobs:
           - macos-latest
           - windows-latest
         node:
-          - 26.x # latest LTS
-          - 24.x
-          - &minimum-lts-node 22.18
+          - ${{ needs.resolve.outputs.node_26 }} # latest LTS
+          - ${{ needs.resolve.outputs.node_24 }}
+          - ${{ needs.resolve.outputs.node_minimum }}
         arch:
           - x64
         experimental:
           - false
         include:
           - os: ubuntu-latest
-            node: node # latest node
+            node: ${{ needs.resolve.outputs.node_latest }}
             experimental: true
           - os: macos-latest
-            node: node # latest node
+            node: ${{ needs.resolve.outputs.node_latest }}
             experimental: true
           - os: windows-latest
-            node: node # latest node
+            node: ${{ needs.resolve.outputs.node_latest }}
             experimental: true
           - os: ubuntu-latest
-            node: *minimum-lts-node
+            node: ${{ needs.resolve.outputs.node_minimum }}
             coverage: true
     runs-on: ${{ matrix.os }}
     steps:
@@ -103,7 +131,7 @@ jobs:
         with:
           fetch-depth: 5
       - name: Setting up Node.js ${{ matrix.node }}
-        uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5.0.0
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: ${{ matrix.node }}
           cache: npm

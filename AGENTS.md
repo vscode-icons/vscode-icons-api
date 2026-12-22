@@ -44,6 +44,10 @@ test/
   declarations.
 - Keep `package.json` scripts alphabetically ordered by their main script, with
   matching `pre` and `post` lifecycle scripts immediately before and after it.
+- In GitHub Actions workflows, keep shell snippets of three lines or fewer
+  inline. Put longer shell logic in `.github/scripts/<workflow-name>.sh` as
+  functions, where the script name matches the workflow file, and source the
+  script before calling its function from the workflow.
 
 ## Code Style
 

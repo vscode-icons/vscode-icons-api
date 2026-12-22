@@ -59,45 +59,24 @@ jobs:
       - name: Read source version
         id: version
         run: |
-          echo "version=$(node --input-type=module -e '
-            import packageJson from "./vendor/vscode-icons/package.json"
-              with { type: "json" };
-            console.log(packageJson.version);
-          ')" >> "$GITHUB_OUTPUT"
+          source .github/scripts/sync_and_publish.sh
+          echo "version=$(read_source_version)" >> "$GITHUB_OUTPUT"
 
       - name: Clean up vendored source
         run: rm -rf vendor
 
       - name: Update README
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
         run: |
-          VERSION="${{ steps.version.outputs.version }}"
-          if [[ ! $VERSION =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
-            printf 'Invalid vscode-icons version: %s\n' "$VERSION" >&2
-            exit 2
-          fi
-
-          marker='vscode-icons</a> version: <code>'
-          match_count=$(grep -Fc "$marker" README.md || true)
-          if [[ $match_count -ne 1 ]]; then
-            error_message='Expected exactly one vscode-icons version in '
-            error_message+='README.md; found '
-            error_message+="$match_count"
-            printf '%s\n' "$error_message" >&2
-            exit 1
-          fi
-
-          sed_expression='s|(vscode-icons</a> version: <code>)[0-9]+\.[0-9]+'
-          sed_expression+='\.[0-9]+(</code>)|\1'"$VERSION"'\2|'
-          sed -i -E "$sed_expression" README.md
+          source .github/scripts/sync_and_publish.sh
+          update_readme "$VERSION"
 
       - name: Check for changes
         id: diff
         run: |
-          if git diff --quiet; then
-            echo "changed=false" >> "$GITHUB_OUTPUT"
-          else
-            echo "changed=true" >> "$GITHUB_OUTPUT"
-          fi
+          source .github/scripts/sync_and_publish.sh
+          check_for_changes
 
       - name: Upload generated data
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
@@ -156,24 +135,13 @@ jobs:
       - name: Update version
         id: version
         run: |
-          npm version minor --no-git-tag-version
-          version=$(node -p "JSON.parse(require('node:fs').readFileSync('package.json', 'utf8')).version")
-          echo "version=$version" >> "$GITHUB_OUTPUT"
+          source .github/scripts/sync_and_publish.sh
+          update_package_version
 
       - name: Publish package
         run: |
-          package_name=$(node -p "JSON.parse(require('node:fs').readFileSync('package.json', 'utf8')).name")
-          package_version=$(node -p "JSON.parse(require('node:fs').readFileSync('package.json', 'utf8')).version")
-          if registry_result=$(npm view "$package_name@$package_version" version 2>&1); then
-            printf 'Package %s@%s is already published; skipping.\n' \
-              "$package_name" "$package_version"
-          elif [[ $registry_result == *E404* ]]; then
-            npm publish
-          else
-            printf 'Failed to check npm for %s@%s:\n%s\n' \
-              "$package_name" "$package_version" "$registry_result" >&2
-            exit 1
-          fi
+          source .github/scripts/sync_and_publish.sh
+          publish_package
 
       # - name: Stage package for review
       #   run: |
@@ -228,13 +196,11 @@ jobs:
           name: versioned-package
 
       - name: Commit synced data and version
+        env:
+          VERSION: ${{ needs.sync.outputs.version }}
         run: |
-          git config user.name "vscode-icons-bot[bot]"
-          git config user.email "vscode-icons-bot[bot]@users.noreply.github.com"
-          git add -A -- README.md icons/ manifests/ package.json package-lock.json
-          commit_subject='chore(icons): sync icons from vscode-icons v'
-          commit_subject+="${{ needs.sync.outputs.version }}"
-          git commit -m "$commit_subject"
+          source .github/scripts/sync_and_publish.sh
+          commit_synced_data "$VERSION"
 
       - name: Create version tag
         env:

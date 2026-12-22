@@ -11,7 +11,7 @@ on:
       - 'main'
   workflow_call:
     inputs:
-      synced_data_artifact:
+      synced-data-artifact:
         description: Artifact containing generated API data to test
         required: false
         type: string
@@ -23,14 +23,19 @@ concurrency:
 
 jobs:
   lint:
+    name: Lint Changed Files
     permissions:
       contents: read
     timeout-minutes: 15
+    outputs:
+      node-version: ${{ steps.read-node-version.outputs.version }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 5
+      - id: read-node-version
+        run: echo "version=$(cat .nvmrc)" >> "$GITHUB_OUTPUT"
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version-file: .nvmrc
@@ -39,9 +44,7 @@ jobs:
       - name: Find changed files
         id: changed
         env:
-          BASE_SHA: >-
-            ${{ github.event.pull_request.base.sha ||
-                github.event.before }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
           HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
         run: |
           source .github/scripts/test.sh
@@ -105,10 +108,10 @@ jobs:
           node-version: ${{ matrix.node }}
           cache: npm
       - name: Download synced data
-        if: inputs.synced_data_artifact != ''
+        if: inputs.synced-data-artifact != ''
         uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
         with:
-          name: ${{ inputs.synced_data_artifact }}
+          name: ${{ inputs.synced-data-artifact }}
       - name: Installing Dependencies
         run: npm ci
       - name: Test

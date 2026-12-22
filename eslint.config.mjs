@@ -190,12 +190,6 @@ export default defineConfig(
       githubActions.configs.stylistic,
     ],
     rules: {
-      'github-actions/input-id-case': [
-        'error',
-        {
-          snake_case: true,
-        },
-      ],
       'github-actions/job-id-casing': [
         'error',
         {

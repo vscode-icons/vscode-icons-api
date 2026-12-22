@@ -26,58 +26,47 @@ jobs:
         with:
           ref: ${{ github.ref_name }}
           fetch-depth: 1
-
       - name: Checkout vscode-icons
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: vscode-icons/vscode-icons
           path: vendor/vscode-icons
           fetch-depth: 1
-
       - name: Setup Node.js
         uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version-file: vendor/vscode-icons/.nvmrc
-
       - name: Install dependencies
         working-directory: vendor/vscode-icons
         run: npm ci
-
       - name: Build icon manifests
         working-directory: vendor/vscode-icons
         run: npm run build:dev
-
       - name: Sync icons
         run: rsync -a --delete vendor/vscode-icons/icons/ icons/
-
       - name: Sync api manifest
         run: |
           rsync -a \
             vendor/vscode-icons/out/src/vsicons-icon-api.json \
             manifests/v1/vsicons-icon-api.json
-
       - name: Read source version
         id: version
         run: |
           source .github/scripts/sync_and_publish.sh
           echo "version=$(read_source_version)" >> "$GITHUB_OUTPUT"
-
       - name: Clean up vendored source
         run: rm -rf vendor
-
       - name: Update README
         env:
           VERSION: ${{ steps.version.outputs.version }}
         run: |
           source .github/scripts/sync_and_publish.sh
           update_readme "$VERSION"
-
       - name: Check for changes
         id: diff
         run: |
           source .github/scripts/sync_and_publish.sh
           check_for_changes
-
       - name: Upload generated data
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
@@ -112,15 +101,12 @@ jobs:
         with:
           ref: ${{ github.ref_name }}
           fetch-depth: 1
-
       - name: Clear existing synced data
         run: rm -rf icons manifests
-
       - name: Download generated data
         uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
         with:
           name: synced-data
-
       - name: Setup Node.js
         uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
@@ -128,16 +114,13 @@ jobs:
           node-version: 26
           registry-url: https://registry.npmjs.org
           package-manager-cache: false
-
       - name: Install dependencies
         run: npm ci
-
       - name: Update version
         id: version
         run: |
           source .github/scripts/sync_and_publish.sh
           update_package_version
-
       - name: Publish package
         run: |
           source .github/scripts/sync_and_publish.sh
@@ -181,32 +164,26 @@ jobs:
         with:
           ref: ${{ github.ref_name }}
           fetch-depth: 1
-
       - name: Clear existing synced data
         run: rm -rf icons manifests
-
       - name: Download synced data
         uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
         with:
           name: synced-data
-
       - name: Download versioned package metadata
         uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
         with:
           name: versioned-package
-
       - name: Commit synced data and version
         env:
           VERSION: ${{ needs.sync.outputs.version }}
         run: |
           source .github/scripts/sync_and_publish.sh
           commit_synced_data "$VERSION"
-
       - name: Create version tag
         env:
           VERSION: ${{ needs.publish.outputs.version }}
         run: git tag -a "v$VERSION" -m "v$VERSION"
-
       - name: Push commit and tag
         run: |
           git push --follow-tags origin HEAD:${{ github.ref_name }}

@@ -16,7 +16,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 1
-      - name: Get latest vscode-icons tag
+      - name: Get Latest vscode-icons Tag
         id: latest
         env:
           GH_TOKEN: ${{ github.token }}
@@ -31,32 +31,32 @@ jobs:
           ref: ${{ steps.latest.outputs.tag }}
           path: vendor/vscode-icons
           fetch-depth: 1
-      - name: Sync icons
+      - name: Sync Icons
         run: rsync -a --delete vendor/vscode-icons/icons/ icons/
-      - name: Clean up vendored source
+      - name: Clean Up Vendored Source
         run: rm -rf vendor
-      - name: Setup Node.js
+      - name: Set Up Node.js
         uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           # Node 26's bundled npm supports staged publishing with OIDC.
           node-version: 26
           registry-url: https://registry.npmjs.org
           package-manager-cache: false
-      - name: Install dependencies
+      - name: Install Dependencies
         run: npm ci
-      - name: Publish package
+      - name: Publish Package
         run: npm publish
 
-      # - name: Stage package for review
+      # - name: Stage Package for Review
       #   run: npm stage publish
 
-  notify_web:
+  notify-web:
     needs: publish
     permissions: {}
     timeout-minutes: 15
     runs-on: ubuntu-latest
     steps:
-      - name: Notify vscode-icons-web of new release
+      - name: Notify vscode-icons-web of New Release
         uses: peter-evans/repository-dispatch@28959ce8df70de7be546dd1250a005dd32156697 # v4.0.1
         with:
           # PAT with repo scope, since GITHUB_TOKEN can't dispatch to another repository

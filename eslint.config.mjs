@@ -190,10 +190,11 @@ export default defineConfig(
       githubActions.configs.stylistic,
     ],
     rules: {
-      'github-actions/job-id-casing': [
+      'github-actions/step-name-casing': [
         'error',
         {
-          snake_case: true,
+          'Title Case': true,
+          allowPattern: '(?:^|\\s)vscode-icons(?:-[a-z0-9]+)*(?=\\s|$)',
         },
       ],
     },

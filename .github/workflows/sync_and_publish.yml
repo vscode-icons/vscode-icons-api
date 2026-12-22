@@ -68,7 +68,7 @@ jobs:
           source .github/scripts/sync_and_publish.sh
           check_for_changes
       - name: Upload generated data
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: synced-data
           path: |
@@ -83,7 +83,7 @@ jobs:
     permissions:
       contents: read
     with:
-      synced_data_artifact: synced-data
+      synced-data-artifact: synced-data
 
   publish:
     needs: [sync, test]
@@ -104,7 +104,7 @@ jobs:
       - name: Clear existing synced data
         run: rm -rf icons manifests
       - name: Download generated data
-        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: synced-data
       - name: Setup Node.js
@@ -142,7 +142,7 @@ jobs:
       #     fi
 
       - name: Upload versioned package metadata
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: versioned-package
           path: |
@@ -167,11 +167,11 @@ jobs:
       - name: Clear existing synced data
         run: rm -rf icons manifests
       - name: Download synced data
-        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: synced-data
       - name: Download versioned package metadata
-        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: versioned-package
       - name: Commit synced data and version

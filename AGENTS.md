@@ -47,7 +47,9 @@ test/
 - In GitHub Actions workflows, keep shell snippets of three lines or fewer
   inline. Put longer shell logic in `.github/scripts/<workflow-name>.sh` as
   functions, where the script name matches the workflow file, and source the
-  script before calling its function from the workflow.
+  script before calling its function from the workflow. When multiple workflows
+  need the same function, define it once in the related workflow script with the
+  most functions and source that script from the other workflows.
 
 ## Code Style
 

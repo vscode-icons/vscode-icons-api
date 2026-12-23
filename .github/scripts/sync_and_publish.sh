@@ -1,3 +1,14 @@
+get_latest_vscode_icons_tag() {
+  local tag
+  tag=$(gh api repos/vscode-icons/vscode-icons/tags --jq '.[0].name // empty') \
+    || return
+  if [[ -z $tag ]]; then
+    printf 'No version tags found in vscode-icons.\n' >&2
+    exit 1
+  fi
+  echo "tag=$tag" >> "$GITHUB_OUTPUT"
+}
+
 read_source_version() {
   node --input-type=module -e '
     import packageJson from "./vendor/vscode-icons/package.json"

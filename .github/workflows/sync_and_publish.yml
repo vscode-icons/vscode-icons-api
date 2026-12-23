@@ -26,10 +26,16 @@ jobs:
         with:
           ref: ${{ github.ref_name }}
           fetch-depth: 1
+      - name: Get Latest vscode-icons Tag
+        id: latest
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: source .github/scripts/sync_and_publish.sh && get_latest_vscode_icons_tag
       - name: Checkout vscode-icons
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: vscode-icons/vscode-icons
+          ref: ${{ steps.latest.outputs.tag }}
           path: vendor/vscode-icons
           fetch-depth: 1
       - name: Setup Node.js
@@ -45,10 +51,8 @@ jobs:
       - name: Sync Icons
         run: rsync -a --delete vendor/vscode-icons/icons/ icons/
       - name: Sync API Manifest
-        run: |
-          rsync -a \
-            vendor/vscode-icons/out/src/vsicons-icon-api.json \
-            manifests/v1/vsicons-icon-api.json
+        run: rsync -a vendor/vscode-icons/out/src/vsicons-icon-api.json
+          manifests/v1/vsicons-icon-api.json
       - name: Read Source Version
         id: version
         run: source .github/scripts/sync_and_publish.sh &&
@@ -164,8 +168,7 @@ jobs:
           VERSION: ${{ needs.publish.outputs.version }}
         run: git tag -a "v$VERSION" -m "v$VERSION"
       - name: Push Commit and Tag
-        run: |
-          git push --follow-tags origin HEAD:${{ github.ref_name }}
+        run: git push --follow-tags origin HEAD:${{ github.ref_name }}
 
   release:
     needs: commit

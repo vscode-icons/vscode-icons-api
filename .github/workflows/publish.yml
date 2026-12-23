@@ -8,6 +8,7 @@ on:
       tag:
         required: true
         type: string
+
 jobs:
   publish:
     name: Publish
@@ -28,10 +29,7 @@ jobs:
         id: latest
         env:
           GH_TOKEN: ${{ github.token }}
-        run: |
-          tag=$(gh release view --repo vscode-icons/vscode-icons \
-            --json tagName --jq .tagName)
-          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+        run: source .github/scripts/sync_and_publish.sh && get_latest_vscode_icons_tag
       - name: Checkout vscode-icons
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:

@@ -62,10 +62,28 @@ publish_package() {
   fi
 }
 
+stage_package() {
+  local package_name
+  local package_version
+  local registry_result
+  package_name=$(node -p "JSON.parse(require('node:fs').readFileSync('package.json', 'utf8')).name")
+  package_version=$(node -p "JSON.parse(require('node:fs').readFileSync('package.json', 'utf8')).version")
+  if registry_result=$(npm view "$package_name@$package_version" version 2>&1); then
+    printf 'Package %s@%s is already published; skipping.\n' \
+      "$package_name" "$package_version"
+  elif [[ $registry_result == *E404* ]]; then
+    npm stage publish
+  else
+    printf 'Failed to check npm for %s@%s:\n%s\n' \
+      "$package_name" "$package_version" "$registry_result" >&2
+    exit 1
+  fi
+}
+
 commit_synced_data() {
   local version=$1
   git config user.name "vscode-icons-bot[bot]"
   git config user.email "vscode-icons-bot[bot]@users.noreply.github.com"
-  git add -A -- README.md icons/ manifests/ package.json package-lock.json
+  git add -A -- README.md manifests/ package.json package-lock.json
   git commit -m "chore(icons): sync icons from vscode-icons v$version"
 }

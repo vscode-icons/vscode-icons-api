@@ -11,6 +11,7 @@ concurrency:
 
 jobs:
   sync:
+    name: Sync Icons and Icon Theme Manifest
     if: github.ref == 'refs/heads/main'
     permissions:
       contents: read
@@ -19,7 +20,6 @@ jobs:
       version: ${{ steps.version.outputs.version }}
       changed: ${{ steps.diff.outputs.changed }}
     runs-on: ubuntu-latest
-    name: Sync Icons and Icon Theme Manifest
     steps:
       - name: Checkout vscode-icons-api
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -79,6 +79,7 @@ jobs:
 
   test:
     needs: sync
+    name: Run Tests
     uses: ./.github/workflows/test.yml
     permissions:
       contents: read
@@ -87,6 +88,7 @@ jobs:
 
   publish:
     needs: [sync, test]
+    name: Publish Package
     if: needs.sync.outputs.changed == 'true'
     permissions:
       contents: read
@@ -151,6 +153,7 @@ jobs:
 
   commit:
     needs: [sync, publish]
+    name: Commit Synced Data
     if: needs.sync.outputs.changed == 'true'
     permissions:
       contents: write
@@ -190,6 +193,8 @@ jobs:
 
   release:
     needs: commit
+    name: Create GitHub Release
+    if: needs.commit.outputs.version != ''
     permissions:
       contents: write
     uses: ./.github/workflows/release.yml
@@ -198,6 +203,7 @@ jobs:
 
   notify-web:
     needs: commit
+    name: Notify vscode-icons-web
     permissions: {}
     timeout-minutes: 15
     runs-on: ubuntu-latest

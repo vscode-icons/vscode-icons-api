@@ -197,6 +197,13 @@ export default defineConfig(
           allowPattern: '(?:^|\\s)vscode-icons(?:-[a-z0-9]+)*(?=\\s|$)',
         },
       ],
+      'github-actions/job-name-casing': [
+        'error',
+        {
+          'Title Case': true,
+          allowPattern: '(?:^|\\s)vscode-icons(?:-[a-z0-9]+)*(?=\\s|$)',
+        },
+      ],
     },
   },
 );

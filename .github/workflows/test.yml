@@ -97,10 +97,10 @@ jobs:
 
   test:
     needs: [lint, resolve]
+    name: Node.js ${{ matrix.node }} | ${{ matrix.os }} | ${{ matrix.arch }}
     permissions:
       contents: read
     timeout-minutes: 15
-    name: Node.js ${{ matrix.node }} | ${{ matrix.os }} | ${{ matrix.arch }}
     strategy:
       max-parallel: 3
       fail-fast: false

@@ -6,6 +6,7 @@ on:
 
 jobs:
   publish:
+    name: Publish Package
     permissions:
       contents: read
       id-token: write
@@ -52,6 +53,7 @@ jobs:
 
   notify-web:
     needs: publish
+    name: Notify vscode-icons-web
     permissions: {}
     timeout-minutes: 15
     runs-on: ubuntu-latest
